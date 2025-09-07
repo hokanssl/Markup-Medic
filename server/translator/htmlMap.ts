@@ -1,0 +1,59 @@
+export interface TranslationPattern {
+  matcher: (message: string, context?: any) => boolean;
+  title: string;
+  explanation: string;
+  fix: string;
+  snippet?: string;
+}
+
+export const htmlTranslationMap: TranslationPattern[] = [
+  {
+    matcher: (msg) => msg.includes("Element img is missing required attribute alt") || msg.includes("missing required attribute alt"),
+    title: "Add alt text to images",
+    explanation: "Screen readers use alt attributes to describe images to visually impaired users. Every image should have descriptive alt text.",
+    fix: "Add alt=\"description\" to your <img> tag.",
+    snippet: '<img src="photo.jpg" alt="Description of the image">'
+  },
+  {
+    matcher: (msg) => msg.includes("Stray end tag") || msg.includes("Unmatched closing tag") || msg.includes("End tag") && msg.includes("seen, but there were open elements"),
+    title: "Unmatched closing tag",
+    explanation: "You closed a tag that was never opened, or closed tags in the wrong order.",
+    fix: "Remove the closing tag or add a matching opening tag earlier in your HTML.",
+    snippet: undefined
+  },
+  {
+    matcher: (msg) => msg.includes("duplicate ID") || msg.includes("Duplicate ID"),
+    title: "Duplicate id attribute",
+    explanation: "Each id must be unique on a page. Having duplicate IDs can break JavaScript and CSS targeting.",
+    fix: "Rename one of the IDs to make them unique.",
+    snippet: undefined
+  },
+  {
+    matcher: (msg) => msg.includes("Start tag") && msg.includes("seen but an element of the same type was already open"),
+    title: "Nested element not allowed",
+    explanation: "You've nested an element inside another element of the same type, which isn't allowed in HTML.",
+    fix: "Close the first element before opening the second one.",
+    snippet: undefined
+  },
+  {
+    matcher: (msg) => msg.includes("Unclosed element") || msg.includes("unclosed elements"),
+    title: "Unclosed HTML element",
+    explanation: "You opened an HTML element but forgot to close it. This can break your page layout.",
+    fix: "Add the appropriate closing tag for the unclosed element.",
+    snippet: undefined
+  },
+  {
+    matcher: (msg) => msg.includes("The document type does not allow element") || msg.includes("not allowed as child of element"),
+    title: "Invalid element placement",
+    explanation: "This HTML element cannot be placed inside its current parent element according to HTML rules.",
+    fix: "Move the element to a valid location or change the parent element.",
+    snippet: undefined
+  },
+  {
+    matcher: (msg) => msg.includes("Bad value") && msg.includes("for attribute"),
+    title: "Invalid attribute value",
+    explanation: "The value you provided for this HTML attribute is not valid.",
+    fix: "Use a valid value for this attribute according to the HTML specification.",
+    snippet: undefined
+  }
+];
