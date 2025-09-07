@@ -4,15 +4,28 @@ export interface TranslationPattern {
   explanation: string;
   fix: string;
   snippet?: string;
+  severity?: "error" | "warning" | "info";
 }
 
 export const htmlTranslationMap: TranslationPattern[] = [
+  {
+    matcher: (msg) => {
+      const lower = msg.toLowerCase();
+      return lower.includes("lang") && (lower.includes("missing") || lower.includes("required")) && lower.includes("html");
+    },
+    title: "Add language attribute to HTML",
+    explanation: "The lang attribute helps screen readers and translation tools understand the page language.",
+    fix: "Add lang=\"en\" (or your page's language) to the <html> tag.",
+    snippet: '<html lang="en">',
+    severity: "warning"
+  },
   {
     matcher: (msg) => msg.toLowerCase().includes("alt") && (msg.toLowerCase().includes("missing") || msg.toLowerCase().includes("required")) && msg.toLowerCase().includes("img"),
     title: "Add alt text to images",
     explanation: "Screen readers use alt attributes to describe images to visually impaired users. Every image should have descriptive alt text.",
     fix: "Add alt=\"description\" to your <img> tag.",
-    snippet: '<img src="photo.jpg" alt="Description of the image">'
+    snippet: '<img src="photo.jpg" alt="Description of the image">',
+    severity: "error"
   },
   {
     matcher: (msg) => {
@@ -24,7 +37,8 @@ export const htmlTranslationMap: TranslationPattern[] = [
     title: "Unmatched closing tag",
     explanation: "You closed a tag that was never opened, or closed tags in the wrong order.",
     fix: "Remove the closing tag or add a matching opening tag earlier in your HTML.",
-    snippet: undefined
+    snippet: undefined,
+    severity: "error"
   },
   {
     matcher: (msg, context) => {
@@ -35,7 +49,8 @@ export const htmlTranslationMap: TranslationPattern[] = [
     title: "Missing closing tag",
     explanation: "You opened an HTML element but forgot to close it. This can break your page layout and cause other elements to display incorrectly.",
     fix: "Add the appropriate closing tag. Look for the last opened element that doesn't have a matching closing tag. Check containers like <div>, <section>, <article>, or <span>.",
-    snippet: "<!-- Example: if you opened <div class=\"container\">, close with </div> -->\n<!-- Common missing tags: </div>, </section>, </article>, </p> -->"
+    snippet: "<!-- Example: if you opened <div class=\"container\">, close with </div> -->\n<!-- Common missing tags: </div>, </section>, </article>, </p> -->",
+    severity: "error"
   },
   {
     matcher: (msg) => {
@@ -45,14 +60,16 @@ export const htmlTranslationMap: TranslationPattern[] = [
     title: "Duplicate id attribute",
     explanation: "Each id must be unique on a page. Having duplicate IDs can break JavaScript and CSS targeting.",
     fix: "Rename one of the IDs to make them unique.",
-    snippet: '<!-- Change one of these: -->\n<div id="content">...</div>\n<div id="sidebar">...</div> <!-- Different id -->'
+    snippet: '<!-- Change one of these: -->\n<div id="content">...</div>\n<div id="sidebar">...</div> <!-- Different id -->',
+    severity: "error"
   },
   {
     matcher: (msg) => msg.includes("Start tag") && msg.includes("seen but an element of the same type was already open"),
     title: "Nested element not allowed",
     explanation: "You've nested an element inside another element of the same type, which isn't allowed in HTML.",
     fix: "Close the first element before opening the second one.",
-    snippet: undefined
+    snippet: undefined,
+    severity: "error"
   },
   {
     matcher: (msg) => {
@@ -62,14 +79,16 @@ export const htmlTranslationMap: TranslationPattern[] = [
     title: "Unclosed HTML element",
     explanation: "You opened an HTML element but forgot to close it. This can break your page layout.",
     fix: "Add the appropriate closing tag for the unclosed element.",
-    snippet: undefined
+    snippet: undefined,
+    severity: "error"
   },
   {
     matcher: (msg) => msg.includes("The document type does not allow element") || msg.includes("not allowed as child of element"),
     title: "Invalid element placement",
     explanation: "This HTML element cannot be placed inside its current parent element according to HTML rules.",
     fix: "Move the element to a valid location or change the parent element.",
-    snippet: undefined
+    snippet: undefined,
+    severity: "error"
   },
   {
     matcher: (msg) => {
@@ -80,7 +99,8 @@ export const htmlTranslationMap: TranslationPattern[] = [
     title: "Invalid attribute value",
     explanation: "The value you provided for this HTML attribute is not valid.",
     fix: "Use a valid value for this attribute according to the HTML specification.",
-    snippet: undefined
+    snippet: undefined,
+    severity: "error"
   },
   {
     matcher: (msg) => {
@@ -90,6 +110,7 @@ export const htmlTranslationMap: TranslationPattern[] = [
     title: "Missing space between attributes",
     explanation: "HTML attributes need to be separated by spaces.",
     fix: "Add a space between your HTML attributes.",
-    snippet: '<!-- Wrong: --><img src="photo.jpg"alt="text">\n<!-- Right: --><img src="photo.jpg" alt="text">'
+    snippet: '<!-- Wrong: --><img src="photo.jpg"alt="text">\n<!-- Right: --><img src="photo.jpg" alt="text">',
+    severity: "error"
   }
 ];

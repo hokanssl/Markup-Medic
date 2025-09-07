@@ -6,6 +6,7 @@ export interface TranslatedMessage {
   explanation: string;
   fix: string;
   snippet?: string;
+  severity?: "error" | "warning" | "info";
 }
 
 export function translateHtml(message: any): TranslatedMessage {
@@ -18,7 +19,8 @@ export function translateHtml(message: any): TranslatedMessage {
         title: pattern.title,
         explanation: pattern.explanation,
         fix: pattern.fix,
-        snippet: pattern.snippet
+        snippet: pattern.snippet,
+        severity: pattern.severity
       };
     }
   }

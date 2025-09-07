@@ -78,13 +78,15 @@ function processHtmlResponse(data: W3CResponse): ValidationResult {
   const consolidatedMessages = consolidateHtmlIssues(data.messages);
 
   for (const message of consolidatedMessages) {
-    const severity = getSeverity(message.type);
     const location = {
       line: message.lastLine || message.firstLine,
       col: message.lastColumn || message.firstColumn
     };
 
     const translated = translateHtml(message);
+    
+    // Use severity from translation if available, otherwise fall back to W3C type
+    const severity = translated.severity || getSeverity(message.type);
     
     issues.push({
       severity,
