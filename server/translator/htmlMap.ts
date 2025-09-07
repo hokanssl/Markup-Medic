@@ -27,15 +27,15 @@ export const htmlTranslationMap: TranslationPattern[] = [
     snippet: undefined
   },
   {
-    matcher: (msg) => {
+    matcher: (msg, context) => {
       const lower = msg.toLowerCase();
-      return (lower.includes("unclosed element") || lower.includes("end of file") || lower.includes("eof")) &&
-             (lower.includes("div") || lower.includes("span") || lower.includes("section") || lower.includes("article"));
+      return (lower.includes("unclosed element") || lower.includes("end of file") || lower.includes("eof")) ||
+             (context?.consolidatedCount && context.consolidatedCount > 1 && lower.includes("missing closing"));
     },
     title: "Missing closing tag",
     explanation: "You opened an HTML element but forgot to close it. This can break your page layout and cause other elements to display incorrectly.",
-    fix: "Add the appropriate closing tag. Look for the last opened element that doesn't have a matching closing tag.",
-    snippet: "<!-- If you opened <div>, make sure to close it with </div> -->"
+    fix: "Add the appropriate closing tag. Look for the last opened element that doesn't have a matching closing tag. Check containers like <div>, <section>, <article>, or <span>.",
+    snippet: "<!-- Example: if you opened <div class=\"container\">, close with </div> -->\n<!-- Common missing tags: </div>, </section>, </article>, </p> -->"
   },
   {
     matcher: (msg) => {
