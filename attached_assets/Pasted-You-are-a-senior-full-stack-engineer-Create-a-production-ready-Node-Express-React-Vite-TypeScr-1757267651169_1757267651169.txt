@@ -1,0 +1,296 @@
+You are a senior full-stack engineer. Create a production-ready Node/Express + React (Vite + TypeScript + Tailwind) web app called Markup Medic that:
+
+Accepts HTML and/or CSS input
+
+Validates via the official W3C validators (HTML Nu + CSS Jigsaw)
+
+Returns plain-English explanations and specific fix suggestions
+
+Shows a green success bar and celebration animation if no errors
+
+Respects prefers-reduced-motion
+
+Is accessible (semantic, keyboard focus, sufficient contrast)
+
+Tech/Runtime
+
+Node 20+, Express (TypeScript)
+
+React 18 + Vite + TypeScript
+
+TailwindCSS
+
+No DB (use localStorage only)
+
+Use server-side proxy to call W3C endpoints (avoid CORS, add retries/rate-limit)
+
+W3C Endpoints (call ONLY from the server)
+
+HTML (Nu HTML Checker)
+POST https://validator.w3.org/nu/?out=json
+Headers: Content-Type: text/html; charset=utf-8
+Body: raw HTML string
+Response: JSON with messages (type, message, extract, lastLine, lastColumn, etc.)
+
+CSS (Jigsaw CSS Validator)
+GET https://jigsaw.w3.org/css-validator/validator?text=<URLENCODED_CSS>&profile=css3svg&output=json
+Response: JSON with errors/warnings
+
+App Features & UX
+
+Tabs: HTML, CSS, Both
+
+Large code input(s) with “Load Example” buttons
+
+Validate button triggers server proxy calls
+
+Results panel:
+
+Summary bar:
+
+Success → green bar + check icon + confetti (reduced-motion safe)
+
+Issues → orange bar with counts
+
+Filters: All | Errors | Warnings (and All | HTML | CSS in Both mode)
+
+Issue cards:
+
+Friendly title (“Add alt text to images”)
+
+Plain-English explanation
+
+Fix suggestion with copyable code snippet
+
+Location (line/column) if available
+
+Local history (last 3 runs) in localStorage
+
+Empty/loading/error states with clear microcopy
+
+“Plain-English Translator” (Server utility)
+
+Create a mapping layer that converts raw validator messages → user-friendly items. Implement a pattern/regex map with fallbacks. Seed with these examples:
+
+HTML: missing alt
+
+Match: message contains “Element img is missing required attribute alt”
+
+Title: “Add alt text to images”
+
+Explain: “Screen readers use alt to describe images.”
+
+Fix: Add alt="<useful description>" to <img>.
+
+HTML: stray end tag
+
+Match: “Stray end tag” or “Unmatched closing tag”
+
+Title: “Unmatched closing tag”
+
+Explain: “You closed a tag that was never opened.”
+
+Fix: “Remove the closing tag or add a matching opening tag earlier.”
+
+HTML: duplicate id
+
+Match: “duplicate ID”
+
+Title: “Duplicate id attribute”
+
+Explain: “Each id must be unique on a page.”
+
+Fix: “Rename one of the ids.”
+
+CSS: unknown property
+
+Match: “Property … doesn’t exist” / “Unknown property”
+
+Title: “Unrecognized CSS property”
+
+Explain: “That property isn’t valid (or misspelled).”
+
+Fix: “Check spelling or use a valid equivalent.”
+
+CSS: parse error
+
+Match: “Parse Error”
+
+Title: “CSS syntax error”
+
+Explain: “Likely a missing ; or }.”
+
+Fix: “Check braces and semicolons around the highlighted line.”
+
+Always include the raw message somewhere collapsible for advanced users.
+
+File Structure
+markup-medic/
+  package.json
+  vite.config.ts
+  tsconfig.json
+  /server
+    server.ts
+    translator/
+      index.ts
+      htmlMap.ts
+      cssMap.ts
+    validators/
+      html.ts
+      css.ts
+    middleware/
+      rateLimit.ts
+      error.ts
+  /client
+    index.html
+    tsconfig.json
+    tailwind.config.js
+    postcss.config.js
+    src/
+      main.tsx
+      App.tsx
+      components/
+        Tabs.tsx
+        CodeInput.tsx
+        SummaryBar.tsx
+        IssueList.tsx
+        IssueCard.tsx
+        Loading.tsx
+        Empty.tsx
+      lib/
+        api.ts
+        types.ts
+        a11y.ts
+        examples.ts
+      styles/index.css
+
+Scripts
+
+dev: concurrently run server and client (nodemon for server, vite for client)
+
+build: type-check and build both
+
+start: run server in production, serve built client statics
+
+Implementation Details
+Backend (Express + TS)
+
+POST /api/validate/html → { inputHtml: string }
+
+Validate presence/size ( ≤ 200 KB )
+
+Call Nu validator with retries (exponential backoff, 3 tries, 10s timeout)
+
+Normalize messages → { severity: "error"|"warning"|"info", location: {line?, col?}, rawMessage, friendlyTitle, explanation, fix, snippet? }
+
+Return { issues: NormalizedIssue[], counts: { errors, warnings, info } }
+
+POST /api/validate/css → { inputCss: string }
+
+Similar shape. For CSS, fetch Jigsaw JSON, translate results
+
+POST /api/validate/both → parallelize above; return { html, css }
+
+Middleware:
+
+Rate limit (IP-based, e.g., 30 requests/5min)
+
+Error handler returns JSON with helpful message
+
+Security: never eval or execute user code; sanitize logs
+
+Translator:
+
+translator/index.ts exports translateHtml(messages) and translateCss(messages)
+
+Use pattern maps in htmlMap.ts & cssMap.ts; include fallback when unknown
+
+Frontend (React + Vite + TS + Tailwind)
+
+Tabs component: HTML/CSS/Both
+
+CodeInput:
+
+textarea MVP; monospace; 14px; resizable vertical; supports paste
+
+“Load Example” button uses examples.ts (valid & invalid samples)
+
+SummaryBar:
+
+Success: green bar + check icon; fire confetti (use a minimal canvas confetti lib)
+
+Issues: orange bar + counts
+
+Respect prefers-reduced-motion (toggle confetti off; use static icon)
+
+IssueList:
+
+Filters: All | Errors | Warnings (and HTML/CSS when Both)
+
+Keyboard navigable; each IssueCard has title, explanation, fix snippet with copy button, line/col
+
+Local history:
+
+Save last 3 validations: { ts, mode, counts }
+
+Show “Re-run” for each
+
+States:
+
+Empty: “Paste your code and hit Validate.”
+
+Loading: spinner + “Running official W3C checks…”
+
+Network error: friendly retry guidance
+
+Styling & A11y
+
+Tailwind for spacing/typography; ensure 4.5:1 contrast
+
+Focus-visible outlines; tab order logical
+
+Semantic structure: <main>, <section>, headings, lists
+
+Acceptance Criteria (automated/manual)
+
+Valid HTML only → returns zero issues; green bar + success; confetti appears (unless reduced motion)
+
+Missing <img alt> → shows friendly “Add alt text…” card with snippet
+
+CSS unknown property → friendly suggestion to correct/remove
+
+Both mode → shows separate counts and switchable filters
+
+Reduced motion → no confetti; static success indicator shown
+
+Network outage → user sees error state; app doesn’t crash
+
+Performance: ≤ 2.5s TTV for 50KB HTML + 20KB CSS on broadband
+
+Commands
+
+Install root deps and set up workspaces so both server and client build/run.
+
+npm run dev → starts Express (port 3001) and Vite (port 5173); client proxies /api/* → http://localhost:3001
+
+npm run build → builds client to /server/public; server serves static files in prod
+
+npm start → runs server in prod mode
+
+Deliverables
+
+Complete repo with code per file tree above
+
+Clean README with:
+
+Overview
+
+Tech stack
+
+How to run dev/prod
+
+Limitations (e.g., upstream validator rate limits)
+
+Minimal tests for translator mapping (Jest okay, or simple TS tests)
+
+Linting (ESLint + Prettier) and type-check clean
