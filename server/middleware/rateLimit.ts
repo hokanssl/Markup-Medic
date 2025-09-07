@@ -20,7 +20,7 @@ class RateLimiter {
 
   private cleanup(): void {
     const now = Date.now();
-    for (const [ip, entry] of this.clients.entries()) {
+    for (const [ip, entry] of Array.from(this.clients.entries())) {
       if (now > entry.resetTime) {
         this.clients.delete(ip);
       }
@@ -48,10 +48,11 @@ class RateLimiter {
     }
     
     if (entry.count >= this.maxRequests) {
-      return res.status(429).json({
+      res.status(429).json({
         message: "Too many validation requests. Please wait before trying again.",
         retryAfter: Math.ceil((entry.resetTime - now) / 1000)
       });
+      return;
     }
     
     entry.count++;

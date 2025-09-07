@@ -92,13 +92,14 @@ export function Confetti({ show, onComplete }: ConfettiProps) {
     }
 
     function animate() {
+      if (!ctx || !canvas) return;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       // Update and draw particles
       for (let i = particles.length - 1; i >= 0; i--) {
         const particle = particles[i];
         if (particle.update()) {
-          particle.draw(ctx);
+          particle.draw(ctx!);
         } else {
           particles.splice(i, 1);
         }

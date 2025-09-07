@@ -8,7 +8,7 @@ export interface TranslationPattern {
 
 export const htmlTranslationMap: TranslationPattern[] = [
   {
-    matcher: (msg) => msg.includes("Element img is missing required attribute alt") || msg.includes("missing required attribute alt"),
+    matcher: (msg) => msg.toLowerCase().includes("alt") && (msg.toLowerCase().includes("missing") || msg.toLowerCase().includes("required")) && msg.toLowerCase().includes("img"),
     title: "Add alt text to images",
     explanation: "Screen readers use alt attributes to describe images to visually impaired users. Every image should have descriptive alt text.",
     fix: "Add alt=\"description\" to your <img> tag.",

@@ -1,5 +1,5 @@
-import { htmlTranslationMap } from './htmlMap';
-import { cssTranslationMap } from './cssMap';
+import { htmlTranslationMap } from './htmlMap.js';
+import { cssTranslationMap } from './cssMap.js';
 
 export interface TranslatedMessage {
   title: string;

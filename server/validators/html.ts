@@ -93,7 +93,7 @@ function processHtmlResponse(data: W3CResponse): ValidationResult {
       snippet: translated.snippet
     });
 
-    counts[severity]++;
+    counts[severity as keyof typeof counts]++;
   }
 
   return { issues, counts };

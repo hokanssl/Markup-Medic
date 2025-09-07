@@ -2,10 +2,7 @@ import { apiRequest } from "./queryClient";
 import { 
   ValidationResult, 
   BothValidationResult, 
-  HistoryItem,
-  type ValidateHtmlRequest,
-  type ValidateCssRequest,
-  type ValidateBothRequest 
+  HistoryItem
 } from "./types";
 
 export const validateHtml = async (inputHtml: string): Promise<ValidationResult> => {
