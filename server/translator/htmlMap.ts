@@ -11,7 +11,7 @@ export const htmlTranslationMap: TranslationPattern[] = [
   {
     matcher: (msg) => {
       const lower = msg.toLowerCase();
-      return lower.includes("lang") && (lower.includes("missing") || lower.includes("required")) && lower.includes("html");
+      return lower.includes("lang") && lower.includes("html") && (lower.includes("consider") || lower.includes("missing") || lower.includes("required"));
     },
     title: "Add language attribute to HTML",
     explanation: "The lang attribute helps screen readers and translation tools understand the page language.",
@@ -20,7 +20,10 @@ export const htmlTranslationMap: TranslationPattern[] = [
     severity: "warning"
   },
   {
-    matcher: (msg) => msg.toLowerCase().includes("alt") && (msg.toLowerCase().includes("missing") || msg.toLowerCase().includes("required")) && msg.toLowerCase().includes("img"),
+    matcher: (msg) => {
+      const lower = msg.toLowerCase();
+      return lower.includes("img") && lower.includes("alt") && (lower.includes("must have") || lower.includes("missing") || lower.includes("required"));
+    },
     title: "Add alt text to images",
     explanation: "Screen readers use alt attributes to describe images to visually impaired users. Every image should have descriptive alt text.",
     fix: "Add alt=\"description\" to your <img> tag.",

@@ -98,7 +98,10 @@ function processHtmlResponse(data: W3CResponse): ValidationResult {
       snippet: translated.snippet
     });
 
-    counts[severity as keyof typeof counts]++;
+    // Only increment counts for valid severity types
+    if (severity === 'error' || severity === 'warning' || severity === 'info') {
+      counts[severity]++;
+    }
   }
 
   return { issues, counts };
