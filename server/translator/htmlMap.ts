@@ -15,18 +15,37 @@ export const htmlTranslationMap: TranslationPattern[] = [
     snippet: '<img src="photo.jpg" alt="Description of the image">'
   },
   {
-    matcher: (msg) => msg.includes("Stray end tag") || msg.includes("Unmatched closing tag") || msg.includes("End tag") && msg.includes("seen, but there were open elements"),
+    matcher: (msg) => {
+      const lower = msg.toLowerCase();
+      return lower.includes("stray end tag") || lower.includes("unmatched closing tag") || 
+             (lower.includes("end tag") && lower.includes("seen, but there were open elements")) ||
+             lower.includes("unexpected end tag");
+    },
     title: "Unmatched closing tag",
     explanation: "You closed a tag that was never opened, or closed tags in the wrong order.",
     fix: "Remove the closing tag or add a matching opening tag earlier in your HTML.",
     snippet: undefined
   },
   {
-    matcher: (msg) => msg.includes("duplicate ID") || msg.includes("Duplicate ID"),
+    matcher: (msg) => {
+      const lower = msg.toLowerCase();
+      return (lower.includes("unclosed element") || lower.includes("end of file") || lower.includes("eof")) &&
+             (lower.includes("div") || lower.includes("span") || lower.includes("section") || lower.includes("article"));
+    },
+    title: "Missing closing tag",
+    explanation: "You opened an HTML element but forgot to close it. This can break your page layout and cause other elements to display incorrectly.",
+    fix: "Add the appropriate closing tag. Look for the last opened element that doesn't have a matching closing tag.",
+    snippet: "<!-- If you opened <div>, make sure to close it with </div> -->"
+  },
+  {
+    matcher: (msg) => {
+      const lower = msg.toLowerCase();
+      return lower.includes("duplicate") && lower.includes("id");
+    },
     title: "Duplicate id attribute",
     explanation: "Each id must be unique on a page. Having duplicate IDs can break JavaScript and CSS targeting.",
     fix: "Rename one of the IDs to make them unique.",
-    snippet: undefined
+    snippet: '<!-- Change one of these: -->\n<div id="content">...</div>\n<div id="sidebar">...</div> <!-- Different id -->'
   },
   {
     matcher: (msg) => msg.includes("Start tag") && msg.includes("seen but an element of the same type was already open"),
@@ -36,7 +55,10 @@ export const htmlTranslationMap: TranslationPattern[] = [
     snippet: undefined
   },
   {
-    matcher: (msg) => msg.includes("Unclosed element") || msg.includes("unclosed elements"),
+    matcher: (msg) => {
+      const lower = msg.toLowerCase();
+      return lower.includes("unclosed element") && !lower.includes("end of file") && !lower.includes("eof");
+    },
     title: "Unclosed HTML element",
     explanation: "You opened an HTML element but forgot to close it. This can break your page layout.",
     fix: "Add the appropriate closing tag for the unclosed element.",
@@ -50,10 +72,24 @@ export const htmlTranslationMap: TranslationPattern[] = [
     snippet: undefined
   },
   {
-    matcher: (msg) => msg.includes("Bad value") && msg.includes("for attribute"),
+    matcher: (msg) => {
+      const lower = msg.toLowerCase();
+      return (lower.includes("bad value") && lower.includes("for attribute")) ||
+             (lower.includes("invalid") && lower.includes("attribute"));
+    },
     title: "Invalid attribute value",
     explanation: "The value you provided for this HTML attribute is not valid.",
     fix: "Use a valid value for this attribute according to the HTML specification.",
     snippet: undefined
+  },
+  {
+    matcher: (msg) => {
+      const lower = msg.toLowerCase();
+      return lower.includes("no space between attributes");
+    },
+    title: "Missing space between attributes",
+    explanation: "HTML attributes need to be separated by spaces.",
+    fix: "Add a space between your HTML attributes.",
+    snippet: '<!-- Wrong: --><img src="photo.jpg"alt="text">\n<!-- Right: --><img src="photo.jpg" alt="text">'
   }
 ];

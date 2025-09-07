@@ -1,5 +1,5 @@
 import { NormalizedIssue, ValidationResult } from "@shared/schema";
-import { translateHtml } from "../translator";
+import { translateHtml, consolidateHtmlIssues } from "../translator";
 
 interface W3CMessage {
   type: string;
@@ -74,7 +74,10 @@ function processHtmlResponse(data: W3CResponse): ValidationResult {
   const issues: NormalizedIssue[] = [];
   const counts = { errors: 0, warnings: 0, info: 0 };
 
-  for (const message of data.messages) {
+  // Consolidate related errors first
+  const consolidatedMessages = consolidateHtmlIssues(data.messages);
+
+  for (const message of consolidatedMessages) {
     const severity = getSeverity(message.type);
     const location = {
       line: message.lastLine || message.firstLine,

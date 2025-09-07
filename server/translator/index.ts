@@ -23,13 +23,79 @@ export function translateHtml(message: any): TranslatedMessage {
     }
   }
   
-  // Fallback for unknown messages
+  // Fallback for unknown messages - provide more helpful context
   return {
     title: "HTML Validation Issue",
-    explanation: "The validator found an issue with your HTML code.",
-    fix: "Review the error message and check the HTML specification for guidance.",
+    explanation: `The W3C validator found an issue: "${rawMessage}"`,
+    fix: "Check the HTML specification for guidance on fixing this issue.",
     snippet: undefined
   };
+}
+
+export function consolidateHtmlIssues(messages: any[]): any[] {
+  if (messages.length <= 1) return messages;
+  
+  // Group messages that might be related to the same root cause
+  const groups: { [key: string]: any[] } = {};
+  const standalone: any[] = [];
+  
+  for (const msg of messages) {
+    const rawMsg = msg.message?.toLowerCase() || '';
+    
+    // Group unclosed/missing element errors
+    if (rawMsg.includes('unclosed') || rawMsg.includes('end of file') || rawMsg.includes('eof')) {
+      const key = 'missing-closing-tag';
+      if (!groups[key]) groups[key] = [];
+      groups[key].push(msg);
+    }
+    // Group duplicate ID errors
+    else if (rawMsg.includes('duplicate') && rawMsg.includes('id')) {
+      const key = 'duplicate-id';
+      if (!groups[key]) groups[key] = [];
+      groups[key].push(msg);
+    }
+    // Keep other errors as standalone
+    else {
+      standalone.push(msg);
+    }
+  }
+  
+  // Convert groups back to individual messages, but with consolidated information
+  const result = [...standalone];
+  
+  for (const [groupType, groupMessages] of Object.entries(groups)) {
+    if (groupMessages.length === 1) {
+      result.push(groupMessages[0]);
+    } else {
+      // Create a consolidated message
+      const firstMsg = groupMessages[0];
+      let consolidatedMessage;
+      
+      if (groupType === 'missing-closing-tag') {
+        consolidatedMessage = {
+          ...firstMsg,
+          message: `Multiple errors caused by missing closing tag(s). Found ${groupMessages.length} related issues.`,
+          consolidatedCount: groupMessages.length,
+          relatedMessages: groupMessages.map(m => m.message)
+        };
+      } else if (groupType === 'duplicate-id') {
+        consolidatedMessage = {
+          ...firstMsg,
+          message: `Duplicate ID attributes found in ${groupMessages.length} locations.`,
+          consolidatedCount: groupMessages.length,
+          relatedMessages: groupMessages.map(m => m.message)
+        };
+      }
+      
+      if (consolidatedMessage) {
+        result.push(consolidatedMessage);
+      } else {
+        result.push(...groupMessages);
+      }
+    }
+  }
+  
+  return result;
 }
 
 export function translateCss(message: any): TranslatedMessage {
