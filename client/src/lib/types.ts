@@ -38,7 +38,7 @@ export interface HistoryItem {
 }
 
 export type ValidationMode = 'html' | 'css' | 'both';
-export type FilterMode = 'all' | 'errors' | 'warnings';
+export type FilterMode = 'all' | 'errors' | 'warnings' | 'info';
 export type SourceFilter = 'all' | 'html' | 'css';
 
 export interface LocalValidationHistory {

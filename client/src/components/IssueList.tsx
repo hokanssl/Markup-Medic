@@ -34,6 +34,8 @@ export function IssueList({ htmlIssues = [], cssIssues = [], counts, showSourceF
       issues = issues.filter(issue => issue.severity === 'error');
     } else if (filterMode === 'warnings') {
       issues = issues.filter(issue => issue.severity === 'warning');
+    } else if (filterMode === 'info') {
+      issues = issues.filter(issue => issue.severity === 'info');
     }
 
     return issues;
@@ -70,6 +72,16 @@ export function IssueList({ htmlIssues = [], cssIssues = [], counts, showSourceF
           >
             Warnings ({counts.warnings})
           </Button>
+          {counts.info > 0 && (
+            <Button
+              variant={filterMode === 'info' ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => setFilterMode('info')}
+              data-testid="filter-info"
+            >
+              Info ({counts.info})
+            </Button>
+          )}
         </div>
 
         {showSourceFilter && (

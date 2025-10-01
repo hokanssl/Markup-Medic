@@ -62,24 +62,31 @@ export function translateHtml(message: any): TranslatedMessage {
 export function consolidateHtmlIssues(messages: any[]): any[] {
   if (messages.length <= 1) return messages;
   
-  // Group messages that might be related to the same root cause
-  const groups: { [key: string]: any[] } = {};
+  // Group messages that are likely related to the same root cause
+  const closingTagGroup: any[] = [];
+  const duplicateIdGroup: any[] = [];
   const standalone: any[] = [];
   
   for (const msg of messages) {
     const rawMsg = msg.message?.toLowerCase() || '';
     
-    // Group unclosed/missing element errors
-    if (rawMsg.includes('unclosed') || rawMsg.includes('end of file') || rawMsg.includes('eof')) {
-      const key = 'missing-closing-tag';
-      if (!groups[key]) groups[key] = [];
-      groups[key].push(msg);
+    // Group all closing tag related errors together
+    // This includes: unclosed elements, unmatched closing tags, EOF errors, etc.
+    const isClosingTagRelated = 
+      rawMsg.includes('unclosed') ||
+      rawMsg.includes('end tag') ||
+      rawMsg.includes('end of file') ||
+      rawMsg.includes('eof') ||
+      rawMsg.includes('open elements') ||
+      rawMsg.includes('stray end tag') ||
+      rawMsg.includes('closing tag');
+    
+    if (isClosingTagRelated) {
+      closingTagGroup.push(msg);
     }
     // Group duplicate ID errors
     else if (rawMsg.includes('duplicate') && rawMsg.includes('id')) {
-      const key = 'duplicate-id';
-      if (!groups[key]) groups[key] = [];
-      groups[key].push(msg);
+      duplicateIdGroup.push(msg);
     }
     // Keep other errors as standalone
     else {
@@ -87,42 +94,40 @@ export function consolidateHtmlIssues(messages: any[]): any[] {
     }
   }
   
-  // Convert groups back to individual messages, but with consolidated information
-  const result = [...standalone];
-  
-  for (const [groupType, groupMessages] of Object.entries(groups)) {
-    if (groupMessages.length === 1) {
-      result.push(groupMessages[0]);
-    } else {
-      // Create a consolidated message
-      const firstMsg = groupMessages[0];
-      let consolidatedMessage;
-      
-      if (groupType === 'missing-closing-tag') {
-        consolidatedMessage = {
-          ...firstMsg,
-          message: `Multiple errors caused by missing closing tag(s). Found ${groupMessages.length} related issues.`,
-          consolidatedCount: groupMessages.length,
-          relatedMessages: groupMessages.map(m => m.message)
-        };
-      } else if (groupType === 'duplicate-id') {
-        consolidatedMessage = {
-          ...firstMsg,
-          message: `Duplicate ID attributes found in ${groupMessages.length} locations.`,
-          consolidatedCount: groupMessages.length,
-          relatedMessages: groupMessages.map(m => m.message)
-        };
-      }
-      
-      if (consolidatedMessage) {
-        result.push(consolidatedMessage);
-      } else {
-        result.push(...groupMessages);
-      }
-    }
+  // Process closing tag group
+  if (closingTagGroup.length > 1) {
+    // Combine all related messages into one
+    const firstMsg = closingTagGroup[0];
+    const allRawMessages = closingTagGroup.map(m => m.message).join(' | ');
+    
+    standalone.push({
+      ...firstMsg,
+      message: `Missing or mismatched closing tag causing ${closingTagGroup.length} related errors`,
+      originalMessages: allRawMessages,
+      consolidatedCount: closingTagGroup.length,
+      relatedMessages: closingTagGroup.map(m => m.message)
+    });
+  } else if (closingTagGroup.length === 1) {
+    standalone.push(closingTagGroup[0]);
   }
   
-  return result;
+  // Process duplicate ID group
+  if (duplicateIdGroup.length > 1) {
+    const firstMsg = duplicateIdGroup[0];
+    const allRawMessages = duplicateIdGroup.map(m => m.message).join(' | ');
+    
+    standalone.push({
+      ...firstMsg,
+      message: `Duplicate ID attributes found in ${duplicateIdGroup.length} locations`,
+      originalMessages: allRawMessages,
+      consolidatedCount: duplicateIdGroup.length,
+      relatedMessages: duplicateIdGroup.map(m => m.message)
+    });
+  } else if (duplicateIdGroup.length === 1) {
+    standalone.push(duplicateIdGroup[0]);
+  }
+  
+  return standalone;
 }
 
 export function translateCss(message: any): TranslatedMessage {

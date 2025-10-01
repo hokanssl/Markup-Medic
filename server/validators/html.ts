@@ -91,7 +91,7 @@ function processHtmlResponse(data: W3CResponse): ValidationResult {
     issues.push({
       severity,
       location,
-      rawMessage: message.message,
+      rawMessage: (message as any).originalMessages || message.message,
       friendlyTitle: translated.title,
       explanation: translated.explanation,
       fix: translated.fix,
