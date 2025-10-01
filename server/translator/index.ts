@@ -130,26 +130,89 @@ export function consolidateHtmlIssues(messages: any[]): any[] {
   return standalone;
 }
 
-export function translateCss(message: any): TranslatedMessage {
+function extractCssContext(cssLines: string[], lineNumber?: number): string {
+  if (!lineNumber || lineNumber < 1 || lineNumber > cssLines.length) {
+    return '';
+  }
+  
+  // Get a few lines around the error for context
+  const startLine = Math.max(0, lineNumber - 2);
+  const endLine = Math.min(cssLines.length, lineNumber + 2);
+  const contextLines = cssLines.slice(startLine, endLine);
+  
+  return contextLines.join('\n').trim();
+}
+
+export function translateCss(message: any, cssLines?: string[], lineNumber?: number): TranslatedMessage {
   const rawMessage = message.message || '';
+  const context = message.context || '';
+  const skippedString = message.skippedstring || '';
+  
+  // Extract actual code from user's CSS
+  const userCode = cssLines && lineNumber ? extractCssContext(cssLines, lineNumber) : '';
+  const errorLine = cssLines && lineNumber ? cssLines[lineNumber - 1]?.trim() : '';
   
   // Try to match against known patterns
   for (const pattern of cssTranslationMap) {
     if (pattern.matcher(rawMessage, message)) {
+      let contextualSnippet = pattern.snippet;
+      
+      // Try to provide contextual snippets based on error type
+      if (userCode) {
+        // For property errors, show the actual property with a fix
+        if (rawMessage.toLowerCase().includes('property') && rawMessage.toLowerCase().includes("doesn't exist")) {
+          const propertyMatch = errorLine.match(/([a-zA-Z-]+)\s*:/);
+          if (propertyMatch) {
+            const wrongProperty = propertyMatch[1];
+            contextualSnippet = `/* Your CSS: */\n${errorLine}\n\n/* Issue: '${wrongProperty}' is not a valid CSS property */\n/* Check spelling or use a standard CSS property */`;
+          }
+        }
+        // For parse errors and missing semicolons, show the problematic line
+        else if (rawMessage.toLowerCase().includes('parse error') || rawMessage.toLowerCase().includes('missing a semicolon')) {
+          contextualSnippet = `/* Problem on this line: */\n${errorLine}\n\n/* Check for: */\n/* - Missing semicolons (;) */\n/* - Missing closing braces (}) */\n/* - Missing commas in selectors */`;
+        }
+        // For value errors, show the property and value
+        else if (rawMessage.toLowerCase().includes('value error') || 
+                 rawMessage.toLowerCase().includes('is not') || 
+                 rawMessage.toLowerCase().includes('too many values')) {
+          if (errorLine) {
+            contextualSnippet = `/* Your CSS: */\n${errorLine}\n\n/* The value is invalid for this property */\n/* Check the CSS specification for valid values */`;
+          }
+        }
+        // For color/colour errors, show the fix
+        else if (rawMessage.toLowerCase().includes('colour')) {
+          if (errorLine) {
+            const fixed = errorLine.replace(/colour/gi, 'color');
+            contextualSnippet = `/* Original: */\n${errorLine}\n\n/* Fixed: */\n${fixed}`;
+          }
+        }
+        // Default: show context if we have it
+        else if (!contextualSnippet && userCode) {
+          contextualSnippet = `/* Context around line ${lineNumber}: */\n${userCode}`;
+        }
+      }
+      
       return {
         title: pattern.title,
         explanation: pattern.explanation,
         fix: pattern.fix,
-        snippet: pattern.snippet
+        snippet: contextualSnippet
       };
     }
   }
   
-  // Fallback for unknown messages
+  // Fallback for unknown messages - provide context if available
+  let fallbackSnippet = undefined;
+  if (userCode) {
+    fallbackSnippet = `/* Code context: */\n${userCode}`;
+  } else if (context) {
+    fallbackSnippet = `/* Context: */\n${context}`;
+  }
+  
   return {
     title: "CSS Validation Issue",
     explanation: "The validator found an issue with your CSS code.",
     fix: "Review the error message and check the CSS specification for guidance.",
-    snippet: undefined
+    snippet: fallbackSnippet
   };
 }

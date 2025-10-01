@@ -59,7 +59,7 @@ export async function validateCss(cssContent: string): Promise<ValidationResult>
         const data: CSSResponse = await response.json();
         clearTimeout(timeoutId);
         
-        return processCssResponse(data);
+        return processCssResponse(data, cssContent);
       } catch (error: any) {
         attempt++;
         if (attempt >= maxAttempts) {
@@ -78,18 +78,22 @@ export async function validateCss(cssContent: string): Promise<ValidationResult>
   }
 }
 
-function processCssResponse(data: CSSResponse): ValidationResult {
+function processCssResponse(data: CSSResponse, cssContent: string): ValidationResult {
   const issues: NormalizedIssue[] = [];
   const counts = { errors: 0, warnings: 0, info: 0 };
+  
+  // Split CSS into lines for context extraction
+  const cssLines = cssContent.split('\n');
 
-  // Process errors
-  for (const error of data.cssvalidation.errors) {
+  // Process errors (handle cases where errors might not be an array)
+  const errors = Array.isArray(data.cssvalidation.errors) ? data.cssvalidation.errors : [];
+  for (const error of errors) {
     const location = {
       line: parseInt(error.line) || undefined,
       col: undefined // CSS validator doesn't provide column info
     };
 
-    const translated = translateCss({ ...error, type: 'error' });
+    const translated = translateCss({ ...error, type: 'error' }, cssLines, location.line);
     
     issues.push({
       severity: 'error',
@@ -104,14 +108,15 @@ function processCssResponse(data: CSSResponse): ValidationResult {
     counts.errors++;
   }
 
-  // Process warnings
-  for (const warning of data.cssvalidation.warnings) {
+  // Process warnings (handle cases where warnings might not be an array)
+  const warnings = Array.isArray(data.cssvalidation.warnings) ? data.cssvalidation.warnings : [];
+  for (const warning of warnings) {
     const location = {
       line: parseInt(warning.line) || undefined,
       col: undefined
     };
 
-    const translated = translateCss({ ...warning, type: 'warning' });
+    const translated = translateCss({ ...warning, type: 'warning' }, cssLines, location.line);
     
     issues.push({
       severity: 'warning',

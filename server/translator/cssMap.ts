@@ -15,7 +15,7 @@ export const cssTranslationMap: TranslationPattern[] = [
     snippet: undefined
   },
   {
-    matcher: (msg) => msg.includes("Parse Error") || msg.includes("parse error"),
+    matcher: (msg) => msg.includes("Parse Error") || msg.includes("parse error") || msg.includes("Missing a semicolon"),
     title: "CSS syntax error",
     explanation: "There's a syntax error in your CSS, likely a missing semicolon, comma, or closing brace.",
     fix: "Check for missing semicolons, commas, or braces around the highlighted line.",
@@ -29,10 +29,10 @@ export const cssTranslationMap: TranslationPattern[] = [
     snippet: "color: #333;"
   },
   {
-    matcher: (msg) => msg.includes("Value Error") || msg.includes("is not a valid value"),
+    matcher: (msg) => msg.includes("Value Error") || msg.includes("is not a valid value") || msg.includes("Too many values"),
     title: "Invalid CSS value",
     explanation: "The value you provided for this CSS property is not valid.",
-    fix: "Use a valid value for this CSS property.",
+    fix: "Use a valid value for this CSS property. Check the number and format of values.",
     snippet: undefined
   },
   {
