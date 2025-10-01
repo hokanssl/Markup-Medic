@@ -35,8 +35,11 @@ Preferred communication style: Simple, everyday language.
 - **HTML Validation**: W3C Nu HTML Checker API integration with JSON output
 - **CSS Validation**: W3C Jigsaw CSS Validator API with CSS3 SVG profile
 - **Message Processing**: Custom translation maps converting technical validator messages into actionable advice
+- **Error Consolidation**: Automatically groups related validation errors (e.g., multiple errors from one missing closing tag) into single issues with all W3C messages preserved
+- **Contextual Fix Suggestions**: Uses actual code from user's input in fix suggestions rather than generic examples
 - **Input Limits**: 200KB maximum input size per validation request
 - **Retry Logic**: Exponential backoff for rate limits and server errors (3 attempts maximum)
+- **Severity Filtering**: Filter buttons for errors, warnings, and info (info filter appears only when info-level issues exist)
 
 ## External Dependencies
 
