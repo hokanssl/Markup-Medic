@@ -145,8 +145,8 @@ export default function Home() {
   });
 
   const bothValidation = useMutation({
-    mutationFn: ({ htmlInput, cssInput }: { htmlInput: string; cssInput: string }) => 
-      validateBoth(htmlInput, cssInput),
+    mutationFn: (htmlInput: string) => 
+      validateBoth(htmlInput),
     onSuccess: (result) => {
       setValidationResult(result);
       saveToLocalHistory('both', result);
@@ -186,7 +186,7 @@ export default function Home() {
     } else if (activeTab === 'css') {
       cssValidation.mutate(cssInput);
     } else {
-      bothValidation.mutate({ htmlInput, cssInput });
+      bothValidation.mutate(htmlInput);
     }
   };
 

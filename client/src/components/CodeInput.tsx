@@ -141,92 +141,52 @@ export function CodeInput({
     );
   }
 
-  // Both mode
-  const htmlStats = getCharacterCount(htmlValue);
-  const cssStats = getCharacterCount(cssValue);
-  const htmlOverLimit = htmlStats.bytes > 204800;
-  const cssOverLimit = cssStats.bytes > 204800;
+  // Both mode - single input with HTML + embedded CSS
+  const { chars, bytes } = getCharacterCount(htmlValue);
+  const isOverLimit = bytes > 204800;
 
   return (
-    <div className="space-y-6">
-      <div className="bg-card border border-border rounded-lg p-6">
-        <div className="flex items-center justify-between mb-4">
-          <label htmlFor="both-html-input" className="text-lg font-semibold text-foreground">
-            HTML Code
+    <div className="bg-card border border-border rounded-lg p-6">
+      <div className="flex items-center justify-between mb-4">
+        <div>
+          <label htmlFor="both-input" className="text-lg font-semibold text-foreground block">
+            Web Page Code
           </label>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => loadExample('html')}
-            data-testid="load-html-example"
-          >
-            <Download className="w-4 h-4 mr-2" />
-            Load Example
-          </Button>
+          <p className="text-sm text-muted-foreground mt-1">
+            HTML with embedded CSS in &lt;style&gt; tags
+          </p>
         </div>
-        
-        <Textarea
-          id="both-html-input"
-          placeholder="Paste your HTML code here..."
-          value={htmlValue}
-          onChange={(e) => onHtmlChange?.(e.target.value)}
-          className="font-mono text-sm min-h-48 resize-y"
-          data-testid="both-html-input"
-        />
-        
-        <div className="mt-2">
-          <span className={`text-xs ${htmlOverLimit ? 'text-destructive' : 'text-muted-foreground'}`}>
-            {formatBytes(htmlStats.bytes)} • {htmlStats.chars.toLocaleString()} characters
-          </span>
-        </div>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => loadExample('html')}
+          data-testid="load-example"
+        >
+          <Download className="w-4 h-4 mr-2" />
+          Load Example
+        </Button>
       </div>
       
-      <div className="bg-card border border-border rounded-lg p-6">
-        <div className="flex items-center justify-between mb-4">
-          <label htmlFor="both-css-input" className="text-lg font-semibold text-foreground">
-            CSS Code
-          </label>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => loadExample('css')}
-            data-testid="load-css-example"
-          >
-            <Download className="w-4 h-4 mr-2" />
-            Load Example
-          </Button>
-        </div>
-        
-        <Textarea
-          id="both-css-input"
-          placeholder="Paste your CSS code here..."
-          value={cssValue}
-          onChange={(e) => onCssChange?.(e.target.value)}
-          className="font-mono text-sm min-h-48 resize-y"
-          data-testid="both-css-input"
-        />
-        
-        <div className="mt-2">
-          <span className={`text-xs ${cssOverLimit ? 'text-destructive' : 'text-muted-foreground'}`}>
-            {formatBytes(cssStats.bytes)} • {cssStats.chars.toLocaleString()} characters
-          </span>
-        </div>
-      </div>
+      <Textarea
+        id="both-input"
+        placeholder="Paste your HTML code with embedded <style> tags..."
+        value={htmlValue}
+        onChange={(e) => onHtmlChange?.(e.target.value)}
+        className="font-mono text-sm min-h-96 resize-y"
+        data-testid="both-input"
+      />
       
-      <div className="flex justify-end">
+      <div className="mt-4 flex justify-between items-center">
+        <span className={`text-xs ${isOverLimit ? 'text-destructive' : 'text-muted-foreground'}`}>
+          Max 200KB • {formatBytes(bytes)} • {chars.toLocaleString()} characters
+        </span>
         <Button 
           onClick={onValidate}
-          disabled={
-            isValidating || 
-            !htmlValue.trim() || 
-            !cssValue.trim() || 
-            htmlOverLimit || 
-            cssOverLimit
-          }
+          disabled={isValidating || !htmlValue.trim() || isOverLimit}
           data-testid="validate-both"
         >
           <i className="fas fa-check-circle mr-2" />
-          {isValidating ? 'Validating...' : 'Validate Both'}
+          {isValidating ? 'Validating...' : 'Validate'}
         </Button>
       </div>
     </div>

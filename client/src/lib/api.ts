@@ -15,8 +15,8 @@ export const validateCss = async (inputCss: string): Promise<ValidationResult> =
   return await response.json();
 };
 
-export const validateBoth = async (inputHtml: string, inputCss: string): Promise<BothValidationResult> => {
-  const response = await apiRequest('POST', '/api/validate/both', { inputHtml, inputCss });
+export const validateBoth = async (inputHtml: string): Promise<BothValidationResult> => {
+  const response = await apiRequest('POST', '/api/validate/both', { inputHtml });
   return await response.json();
 };
 

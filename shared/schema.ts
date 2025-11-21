@@ -11,8 +11,7 @@ export const validateCssSchema = z.object({
 });
 
 export const validateBothSchema = z.object({
-  inputHtml: z.string().min(1, "HTML input is required").max(204800, "HTML input too large (max 200KB)"),
-  inputCss: z.string().min(1, "CSS input is required").max(204800, "CSS input too large (max 200KB)"),
+  inputHtml: z.string().min(1, "HTML input is required").max(204800, "Input too large (max 200KB)"),
 });
 
 // Types for validation results

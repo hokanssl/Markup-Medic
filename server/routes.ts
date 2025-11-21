@@ -63,12 +63,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Both validation endpoint
   app.post('/api/validate/both', async (req, res, next) => {
     try {
-      const { inputHtml, inputCss }: ValidateBothRequest = validateBothSchema.parse(req.body);
+      const { inputHtml }: ValidateBothRequest = validateBothSchema.parse(req.body);
+      
+      // Extract CSS from <style> tags
+      const styleRegex = /<style[^>]*>([\s\S]*?)<\/style>/gi;
+      const cssMatches = inputHtml.matchAll(styleRegex);
+      const cssContent = Array.from(cssMatches)
+        .map(match => match[1])
+        .join('\n');
       
       // Validate both in parallel
       const [htmlResult, cssResult] = await Promise.all([
         validateHtml(inputHtml),
-        validateCss(inputCss)
+        cssContent.trim() ? validateCss(cssContent) : Promise.resolve({ issues: [], counts: { errors: 0, warnings: 0, info: 0 } })
       ]);
       
       // Store in history with combined counts
