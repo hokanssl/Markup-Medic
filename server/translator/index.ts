@@ -171,12 +171,34 @@ export function translateCss(message: any, cssLines?: string[], lineNumber?: num
         else if (rawMessage.toLowerCase().includes('parse error') || rawMessage.toLowerCase().includes('missing a semicolon')) {
           contextualSnippet = `/* Problem on this line: */\n${errorLine}\n\n/* Check for: */\n/* - Missing semicolons (;) */\n/* - Missing closing braces (}) */\n/* - Missing commas in selectors */`;
         }
-        // For value errors, show the property and value
+        // For value errors, show the property and value with helpful guidance
         else if (rawMessage.toLowerCase().includes('value error') || 
                  rawMessage.toLowerCase().includes('is not') || 
                  rawMessage.toLowerCase().includes('too many values')) {
           if (errorLine) {
-            contextualSnippet = `/* Your CSS: */\n${errorLine}\n\n/* The value is invalid for this property */\n/* Check the CSS specification for valid values */`;
+            // Try to extract the property name and provide specific guidance
+            const propMatch = errorLine.match(/([a-zA-Z-]+)\s*:/);
+            const propName = propMatch ? propMatch[1].toLowerCase() : '';
+            let guidance = '/* Check the CSS specification for valid values */';
+            
+            // Provide specific guidance based on common properties
+            if (['margin', 'padding', 'border-width', 'gap'].includes(propName)) {
+              guidance = '/* Valid: 1-4 values (e.g., 10px or 10px 20px 10px 20px) */';
+            } else if (['width', 'height', 'min-width', 'max-width', 'min-height', 'max-height'].includes(propName)) {
+              guidance = '/* Valid: length (100px, 50%, 10em) or auto */';
+            } else if (['display'].includes(propName)) {
+              guidance = '/* Valid: block, inline, inline-block, flex, grid, none, contents */';
+            } else if (['position'].includes(propName)) {
+              guidance = '/* Valid: static, relative, absolute, fixed, sticky */';
+            } else if (['float'].includes(propName)) {
+              guidance = '/* Valid: left, right, none */';
+            } else if (['text-align', 'text-align-last'].includes(propName)) {
+              guidance = '/* Valid: left, right, center, justify, start, end */';
+            } else if (['vertical-align'].includes(propName)) {
+              guidance = '/* Valid: baseline, top, middle, bottom, sub, super, text-top, text-bottom */';
+            }
+            
+            contextualSnippet = `/* Your CSS: */\n${errorLine}\n\n${guidance}`;
           }
         }
         // For color/colour errors, show the fix
