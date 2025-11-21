@@ -51,10 +51,21 @@ export function translateHtml(message: any): TranslatedMessage {
   }
   
   // Fallback for unknown messages - provide more helpful context
+  let fallbackFix = "Review the error message and correct your HTML code.";
+  
+  // Try to provide better guidance based on common patterns
+  if (rawMessage.toLowerCase().includes('element')) {
+    fallbackFix = "Ensure all HTML elements are properly opened and closed. Valid elements: <div>, <p>, <span>, <section>, <article>, <header>, <footer>, <nav>, <main>, <img>, <a>, <button>, <form>, <input>, <h1>-<h6>, <ul>, <ol>, <li>.";
+  } else if (rawMessage.toLowerCase().includes('attribute')) {
+    fallbackFix = "Check that all HTML attributes have valid names and values. Common attributes: id, class, href, src, alt, type, name, value, placeholder, disabled.";
+  } else if (rawMessage.toLowerCase().includes('doctype')) {
+    fallbackFix = "Add a valid doctype at the start: <!DOCTYPE html>";
+  }
+  
   return {
     title: "HTML Validation Issue",
     explanation: `The W3C validator found an issue: "${rawMessage}"`,
-    fix: "Check the HTML specification for guidance on fixing this issue.",
+    fix: fallbackFix,
     snippet: extract ? `Code context:\n${extract}` : undefined
   };
 }

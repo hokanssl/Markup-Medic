@@ -39,7 +39,7 @@ export const htmlTranslationMap: TranslationPattern[] = [
     },
     title: "Unmatched closing tag",
     explanation: "You closed a tag that was never opened, or closed tags in the wrong order.",
-    fix: "Remove the closing tag or add a matching opening tag earlier in your HTML.",
+    fix: "Remove the closing tag, or add a matching opening tag earlier. Common pairs: <div>...</div>, <p>...</p>, <section>...</section>, <article>...</article>, <span>...</span>.",
     snippet: undefined,
     severity: "error"
   },
@@ -91,7 +91,7 @@ export const htmlTranslationMap: TranslationPattern[] = [
     matcher: (msg) => msg.includes("The document type does not allow element") || msg.includes("not allowed as child of element"),
     title: "Invalid element placement",
     explanation: "This HTML element cannot be placed inside its current parent element according to HTML rules.",
-    fix: "Move the element to a valid location or change the parent element.",
+    fix: "Block elements like <div>, <p>, <section> should not be nested inside inline elements like <span>. Move the element outside the invalid parent or use appropriate containers.",
     snippet: undefined,
     severity: "error"
   },
@@ -103,7 +103,7 @@ export const htmlTranslationMap: TranslationPattern[] = [
     },
     title: "Invalid attribute value",
     explanation: "The value you provided for this HTML attribute is not valid.",
-    fix: "Use a valid value for this attribute according to the HTML specification.",
+    fix: "Valid HTML attribute values: id (alphanumeric, no spaces), class (space-separated names), href (URL), src (image path), type (button, submit, text, email, password), rel (stylesheet, icon), charset (utf-8). Check the attribute's valid values.",
     snippet: undefined,
     severity: "error"
   },
